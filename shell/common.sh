@@ -3,8 +3,17 @@
 # Script Name:   common.sh
 # Description:   Common Constants and Utilities
 # Author:        Adam Lee (ldscfe@gmail.com)
-# Date:          2026-06-03
-# Version:       1.2.0
+# Date:          2026-07-17
+# Version:       1.3.0
+#
+# Function List & Overview:
+#   - die()            Prints an error message to stderr and terminates with status 1.
+#   - split_line()     Renders a customizable, blue colored horizontal divider line.
+#   - parse_kv_args()  Parses 'key=val' command-line args and exports them dynamically.
+#   - check_dep()      Verifies if a command exists, exits with error if missing.
+#   - format_time()    Converts millisecond timestamp to localized human-readable time.
+#   - progress()       Generates a visual 20-character terminal progress bar.
+#   - title()          Prints a stylized header block with top and bottom dividers.
 # ==============================================================================
 
 # --- Color Definitions (ANSI Escape Codes) ---
@@ -18,7 +27,17 @@ LIGHT_GRAY='\033[0;37m'   # SECONDARY
 DARK_GRAY='\033[1;30m'    # SKIP / ACTION / TRACE
 NC='\033[0m'              # No Color (Reset)
 
-# echo Error, exit
+
+# ==============================================================================
+# Function:    die
+# Description: Prints an error message to stderr in red and exits the script.
+# Arguments:   $1 - (Optional) The error message string. Default is "Unknown fatal error."
+# Exit Code:   Always exits with code 1.
+#
+# Examples:
+#   die "Failed to connect to API"
+#   [ -f "config.json" ] || die "Configuration file missing!"
+# ==============================================================================
 die() {
     local msg="${1:-"Unknown fatal error."}"
     
@@ -26,7 +45,17 @@ die() {
     exit 1
 }
 
-# --- split line (default 60)
+
+# ==============================================================================
+# Function:    split_line
+# Description: Prints a stylized, blue horizontal divider line made of hyphens.
+# Arguments:   $1 - (Optional) The length of the divider line. Default is 60.
+# Outputs:     An ANSI-colored string of hyphens.
+#
+# Examples:
+#   split_line
+#   split_line 40
+# ==============================================================================
 split_line() {
     local len=${1:-60}
     echo -ne "${BLUE}"
@@ -34,9 +63,19 @@ split_line() {
     echo -e "${NC}"
 }
 
-# --- Key-Value Argument Parser
-# Usage: parse_kv_args "$@"
-# Supports: key=value k2=v2... -> KEY=value K2=v2...
+
+# ==============================================================================
+# Function:    parse_kv_args
+# Description: Parses key-value pairs formatted as 'key=value' from arguments,
+#              converts keys to uppercase, and dynamically exports them as
+#              global environment variables.
+# Arguments:   $@ - Array of arguments (typically "$@").
+# Variables:   Automatically exports UPPERCASE_KEY="value".
+#
+# Examples:
+#   parse_kv_args "$@"
+#   echo "$ENV"
+# ==============================================================================
 parse_kv_args() {
     local arg key value var_name
     for arg in "$@"; do
@@ -53,8 +92,119 @@ parse_kv_args() {
     done
 }
 
+
+# ==============================================================================
+# Function:    check_dep
+# Description: Checks if a command-line executable exists in the system PATH.
+#              If the tool is missing, prints a red error and exits immediately.
+# Arguments:   $1 - Name of the dependency command.
+# Exit Code:   Exits with code 1 if dependency is missing.
+#
+# Examples:
+#   check_dep "curl"
+#   check_dep "jq"
+# ==============================================================================
+check_dep() {
+    command -v "$1" >/dev/null || {
+        echo -e "${RED}Error: Missing dependency: $1${NC}" >&2
+        exit 1
+    }
+}
+
+
+# ==============================================================================
+# Function:    format_time
+# Description: Converts a millisecond timestamp into a human-readable date.
+#              Supports cross-platform compatibility (macOS/BSD and Linux/GNU date).
+#              Formats same-day timestamps with "Today HH:MM" prefix.
+# Arguments:   $1 - Millisecond timestamp string (e.g. 1718611200000).
+# Outputs:     Formatted date string, or "Unknown" if input is invalid.
+#
+# Examples:
+#   format_time 1718611200000  # Returns: 2026-06-17 08:00 (or "Today 08:00")
+#   format_time "$reset_time"
+# ==============================================================================
+format_time() {
+    local ms=$1
+
+    if [ "$ms" = "null" ] || [ -z "$ms" ]; then
+        echo "Unknown"
+        return
+    fi
+
+    local t
+    # 兼容 macOS (BSD) 和 Linux (GNU) 的 date 转换逻辑
+    t=$(date -r "$((ms/1000))" +"%Y-%m-%d %H:%M" 2>/dev/null \
+        || date -d "@$((ms/1000))" +"%Y-%m-%d %H:%M" 2>/dev/null \
+        || echo "Unknown")
+
+    if [ "$t" = "Unknown" ]; then
+        echo "Unknown"
+        return
+    fi
+
+    local today
+    today=$(date +"%Y-%m-%d")
+
+    if [[ "$t" == "$today"* ]]; then
+        echo "Today ${t:11}"
+    else
+        echo "$t"
+    fi
+}
+
+
+# ==============================================================================
+# Function:    progress
+# Description: Generates and prints a visual, fixed-width (20 chars) progress bar
+#              using Unicode solid block '█' and light shade '░' characters.
+# Arguments:   $1 - Progress percentage (integer between 0 and 100).
+# Outputs:     A 20-character visual bar.
+#
+# Examples:
+#   progress 45   # Outputs: █████████░░░░░░░░░░░
+#   progress "$percentage"
+# ==============================================================================
+progress() {
+    local p=${1:-0}
+    # 限制输入区间在 0-100 之间
+    (( p < 0 )) && p=0
+    (( p > 100 )) && p=100
+
+    local size=20
+    local filled=$((p*size/100))
+    local empty=$((size-filled))
+
+    printf "%${filled}s" | tr ' ' '█'
+    printf "%${empty}s" | tr ' ' '░'
+}
+
+
+# ==============================================================================
+# Function:    title
+# Description: Renders a beautifully framed section title with top and bottom
+#              horizontal border lines in blue.
+# Arguments:   $1 - Title text string.
+# Outputs:     Framed title block in ANSI color.
+#
+# Examples:
+#   title "Zhipu AI"
+#   title "DeepSeek API"
+# ==============================================================================
+title() {
+    echo -e "${BLUE}────────────────────────────────"
+    echo -e " $1"
+    echo -e "────────────────────────────────${NC}"
+}
+
+
+# --- Export Functions for Subshells (BASH only) ---
 if [ -n "$BASH_VERSION" ]; then
     export -f die
     export -f split_line
     export -f parse_kv_args
+    export -f check_dep
+    export -f format_time
+    export -f progress
+    export -f title
 fi
