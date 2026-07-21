@@ -87,7 +87,7 @@ for FULL_PATH in "${REPOS[@]}"; do
                 echo -e "    ${YELLOW}↑ $UNPUSHED commits to push${NC}"
 
                 # Ask whether to push
-                echo -ne "    ${CYAN}Do you want to push now? (y/n): ${NC}"
+                echo -ne "    ${CYAN}Do you want to push now? (y/N): ${NC}"
                 read -r CONFIRM
 
                 if [[ "$CONFIRM" =~ ^[Yy]$ ]]; then
