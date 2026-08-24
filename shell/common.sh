@@ -3,8 +3,8 @@
 # Script Name:   common.sh
 # Description:   Common Constants and Utilities
 # Author:        Adam Lee (ldscfe@gmail.com)
-# Date:          2026-07-17
-# Version:       1.3.0
+# Date:          2026-08-24
+# Version:       1.3.1
 #
 # Function List & Overview:
 #   - die()            Prints an error message to stderr and terminates with status 1.
@@ -133,7 +133,7 @@ format_time() {
     fi
 
     local t
-    # 兼容 macOS (BSD) 和 Linux (GNU) 的 date 转换逻辑
+    # macOS (BSD) & Linux (GNU)
     t=$(date -r "$((ms/1000))" +"%Y-%m-%d %H:%M" 2>/dev/null \
         || date -d "@$((ms/1000))" +"%Y-%m-%d %H:%M" 2>/dev/null \
         || echo "Unknown")
@@ -167,7 +167,6 @@ format_time() {
 # ==============================================================================
 progress() {
     local p=${1:-0}
-    # 限制输入区间在 0-100 之间
     (( p < 0 )) && p=0
     (( p > 100 )) && p=100
 
@@ -182,19 +181,32 @@ progress() {
 
 # ==============================================================================
 # Function:    title
-# Description: Renders a beautifully framed section title with top and bottom
-#              horizontal border lines in blue.
+# Description: Renders a dynamic framed section title where top and bottom border
+#              line lengths adapt automatically to the title text size.
 # Arguments:   $1 - Title text string.
-# Outputs:     Framed title block in ANSI color.
+#              $2 - Optional. Show timestamp
+# Outputs:     Framed title block in ANSI color with dynamic border width.
 #
 # Examples:
-#   title "Zhipu AI"
-#   title "DeepSeek API"
+#   title "DeepSeek API" true
 # ==============================================================================
 title() {
-    echo -e "${BLUE}────────────────────────────────"
-    echo -e " $1"
-    echo -e "────────────────────────────────${NC}"
+    local text="$1"
+    
+    local len=$((${#text} + 2))
+    [ $len -lt 16 ] && len=16
+
+    local border=""
+    border=$(printf '%*s' "$len" '' | tr ' ' '─')
+
+    echo -e "${BLUE}${border}"
+    echo -e "${GREEN} ${text}${BLUE}"
+    
+    if [ "$#" -gt 1 ]; then
+        echo " $(date '+%Y-%m-%d %H:%M:%S')"
+    fi
+    
+    echo -e "${border}${NC}"
 }
 
 
