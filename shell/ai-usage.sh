@@ -5,8 +5,8 @@ HELP='==========================================================================
 Script Name:  ai-usage.sh
 Description:  Queries and displays API usage quotas for AI platforms.
 Author:       Adam Lee (ldscfe@gmail.com)
-Date:         2026-07-17
-Version:      1.2.0
+Date:         2026-08-21
+Version:      1.2.1
 Compatibility: macOS (BSD), Linux (GNU)
 
 Usage:
@@ -34,6 +34,7 @@ Environment Variables:
 # --- Load common library (colors, utilities) ---
 LIB="$HOME/bin/common.sh"
 [[ -f "$LIB" ]] && source "$LIB"
+
 
 # --- Argument Parsing & JSON Flag Check ---
 JSON_MODE=false
@@ -105,7 +106,7 @@ query_zhipu()
         if [ "$JSON_MODE" = true ]; then
             echo '{"status":"error","message":"ZHIPU_API_KEY is not configured or request failed"}'
         else
-            title "Zhipu AI"
+            title "Zhipu AI" Show
             echo -e "${YELLOW}ZHIPU_API_KEY is not configured or request failed.${NC}"
         fi
         return
@@ -129,7 +130,7 @@ query_zhipu()
     fi
 
     # 2. Otherwise, print visualized terminal UI (English only)
-    title "Zhipu AI"
+    title "Zhipu AI" Show
     local plan
     plan=$(echo "$raw" | jq -r '.data.level // "unknown"')
     echo -e "Plan: ${GREEN}$plan${NC}\n"
@@ -187,7 +188,7 @@ query_deepseek()
         if [ "$JSON_MODE" = true ]; then
             echo '{"status":"error","message":"DEEPSEEK_API_KEY is not configured or endpoint failed"}'
         else
-            title "DeepSeek API"
+            title "DeepSeek API" Show
             echo -e "${YELLOW}DEEPSEEK_API_KEY is not configured.${NC}"
         fi
         return
@@ -232,7 +233,7 @@ query_deepseek()
     fi
 
     # 2. Otherwise, print visualized terminal UI (English only)
-    title "DeepSeek API"
+    title "DeepSeek API" Show
     if [ "$available" != "true" ]; then
         echo -e "Status: ${RED}UNAVAILABLE (Account Suspended or Out of Funds)${NC}"
         return
