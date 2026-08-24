@@ -1,19 +1,14 @@
 #!/usr/bin/env bash
-# --------------------------------------------------------------------------
-# Model Probe & Connectivity Tester
-# --------------------------------------------------------------------------
-set -euo pipefail
-
 HELP='==============================================================================
 Script Name: probe_models.sh
 Description: Auto-discover and test connectivity of non-skipped LLM backends.
 Author:      Adam Lee (ldscfe@gmail.com)
-Date:        2026-06-23
-Version:     1.1.0
+Date:        2026-08-24
+Version:     1.2.0
 Compatibility: macOS (BSD), Linux (GNU)
 
 Usage:
-    probe_models.sh
+    probe_models.sh [8082]
     probe_models.sh -h | --help
 
 Features:
@@ -26,19 +21,35 @@ Features:
 Requirements:
     - jq (JSON processing)
 =============================================================================='
+set -euo pipefail
 
 # --- Colors Dynamic Loading ---
 LIB="$HOME/bin/common.sh"; [ -f "$LIB" ] && source "$LIB"
 
-# --- Help Interception ---
-if [[ "$#" -gt 0 && ( "$1" == "-h" || "$1" == "--help" ) ]]; then
-    echo -e "${YELLOW}$HELP${NC}"
-    exit 0
+# --- Argument Parsing ---
+PORT=8082
+API_KEY="ldscf"
+
+if [[ "$#" -gt 0 ]]; then
+
+    # --- Help Interception ---
+    if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+        echo -e "${YELLOW}$HELP${NC}"
+        exit 0
+    fi
+    
+    # $1 (1-65535)
+    if [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; then
+        PORT="$1"
+    fi
+fi
+
+if [[ "$#" -gt 1 ]]; then
+    API_KEY=$2
 fi
 
 # --- Configuration ---
-API_HOST="http://127.0.0.1:18082"
-API_KEY="ldscf"
+API_HOST="http://127.0.0.1:${PORT}"
 MODEL_ENDPOINT="/v1/models"
 CHAT_ENDPOINT="/v1/messages"
 
@@ -70,7 +81,7 @@ should_skip_model() {
 # =========================
 fetch_models() {
     curl -fsS --max-time 10 \
-        -H "x-api-key: $API_KEY" \
+        -H "Authorization: Bearer $API_KEY" \
         "$API_HOST$MODEL_ENDPOINT"
 }
 
@@ -124,7 +135,7 @@ test_model() {
         -N \
         -X POST "$API_HOST$CHAT_ENDPOINT" \
         -H "Content-Type: application/json" \
-        -H "x-api-key: $API_KEY" \
+        -H "Authorization: Bearer $API_KEY" \
         -H "anthropic-version: 2023-06-01" \
         -d "{
             \"model\": \"$model\",
