@@ -3,8 +3,8 @@ local HELP='====================================================================
 Command Name:   rsync (Enhanced Wrapper)
 Description:    Fast, versatile, remote and local file copying tool.
 Author:         Adam Lee (ldscfe@gmail.com)
-Date:           2026-06-03
-Version:        1.0.0
+Date:           2026-09-07
+Version:        1.1.0
 Compatibility:  macOS (BSD), Linux (GNU)
 
 Usage:

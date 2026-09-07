@@ -4,16 +4,17 @@ HELP='==========================================================================
 Script Name:    usync.sh
 Description:    Sync current directory to an exact target directory with confirmation.
 Author:         Adam Lee (ldscfe@gmail.com)
-Date:           2026-06-03
-Version:        1.5.0
+Date:           2026-09-07
+Version:        1.6.0
 Compatibility:  macOS (BSD), Linux (GNU)
 
 Usage:
-    usync.sh source=/path/to/source target=/path/to/target [del=YES]
+    usync.sh source=/path/to/source target=/path/to/target [del=YES] [exclude=pat1|pat2]
     usync.sh -h | --help
 
 Examples:
     usync.sh source=ALDS/.AI/ target=wikicodec/.AI/ del=YES
+    usync.sh source=. target=../backup exclude=.git|node_modules|target
 
 ==============================================================================
 '
@@ -36,6 +37,14 @@ parse_kv_args "$@"
 
 [ -n "$SOURCE" ] || die "source directory is required (e.g., source=/path/to/source)"
 [ -n "$TARGET" ] || die "target directory is required (e.g., target=/path/to/target)"
+
+# --- Build exclude patterns ---
+if [[ -n "$EXCLUDE" ]]; then
+    IFS='|' read -ra EXCLUDE_ARR <<< "$EXCLUDE"
+    for pattern in "${EXCLUDE_ARR[@]}"; do
+        RSYNC_OPTS="$RSYNC_OPTS --exclude=$pattern"
+    done
+fi
 
 [ -d "$SOURCE" ] || die "Source directory '$SOURCE' does not exist."
 [ -d "$TARGET" ] || die "Target directory '$TARGET' does not exist."

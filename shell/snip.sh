@@ -4,8 +4,8 @@ HELP='==========================================================================
 Script Name:    snip.sh
 Description:    Update local scripts from GitHub snippets repository.
 Author:         Adam Lee (ldscfe@gmail.com)
-Date:           2026-05-08
-Version:        1.0.0
+Date:           2026-09-07
+Version:        1.2.0
 Compatibility:  macOS (BSD), Linux (GNU)
 
 Usage:
@@ -14,6 +14,7 @@ Usage:
 
 Examples:
     snip.sh ugit.sh        # Compare local ugit.sh with remote and ask to update
+    snip.sh ugit.sh Y      # Force update ugit.sh without confirmation
 ==============================================================================
 '
 
@@ -26,7 +27,7 @@ if [[ "$#" -lt 1 || "$1" == "-h" || "$1" == "--help" ]]; then
     exit 0
 fi
 
-# set -euo pipefail
+set -euo pipefail
 
 # --- Constants ---
 BASE_URL="https://raw.githubusercontent.com/ldscfe/snippets/main/shell"
@@ -56,7 +57,7 @@ if [[ ! -f "$LOCAL_PATH" ]]; then
     cp "$TEMP_FILE" "$LOCAL_PATH"
     chmod +x "$LOCAL_PATH"
 
-    echo -e "${GREEN}✔ Installed: ${LOCAL_PATH}${NC}"
+    echo -e "🚀 ${GREEN}Installed: ${LOCAL_PATH}${NC}"
     exit 0
 fi
 
@@ -71,7 +72,7 @@ perform_update() {
     cp "$TEMP_FILE" "$LOCAL_PATH"
     chmod +x "$LOCAL_PATH"
 
-    echo -e "${GREEN}✔ Updated: $LOCAL_PATH${NC}"
+    echo -e "🚀 ${GREEN}Updated: $LOCAL_PATH${NC}"
 }
 
 if [[ "$FORCE_UPDATE" == "Y" || "$FORCE_UPDATE" == "y" ]]; then
@@ -84,5 +85,5 @@ read -r -p "Update $FILE_NAME ? (y/N): " confirm
 if [[ "$confirm" =~ ^[Yy]$ ]]; then
     perform_update
 else
-    echo -e "${YELLOW}⚠ Canceled.${NC}"
+    echo -e "⚠️ ${YELLOW}Canceled.${NC}"
 fi
