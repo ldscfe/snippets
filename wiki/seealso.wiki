@@ -1,0 +1,9 @@
+<includeonly><div style="font-size:.9em; color:#54595d; margin:.8em 0; padding-left:.6em; border-left:3px solid #a2a9b1;">参见：[[{{{1}}}]]{{#if:{{{2|}}}|、[[{{{2}}}]]}}{{#if:{{{3|}}}|、[[{{{3}}}]]}}{{#if:{{{4|}}}|、[[{{{4}}}]]}}</div></includeonly><noinclude>
+== 用途 ==
+文末或段落尾的相关页面链接（最多 4 个）。
+== 用法 ==
+<code><nowiki>{{seealso}}</nowiki></code>
+* <code><nowiki>{{seealso|相关页面1|相关页面2}}</nowiki></code>
+== 示例 ==
+{{seealso|PostgreSQL 安装|Git 撤销与重置}}
+</noinclude>

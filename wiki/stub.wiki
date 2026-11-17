@@ -1,0 +1,10 @@
+<includeonly><div style="background:#fbf8e8; border:1px solid #e6dfae; border-radius:4px; padding:.5em .8em; margin:.6em 0; text-align:center; font-size:.9em;">🌱 本页面内容尚不完整，欢迎补充完善{{#if:{{{1|}}}|（{{{1}}}）}}。</div>[[Category:小作品]]</includeonly><noinclude>
+== 用途 ==
+标记内容不完整的页面，同时归类到 [[:Category:小作品]]。
+== 用法 ==
+<code><nowiki>{{stub}}</nowiki></code>
+* <code><nowiki>{{stub}}</nowiki></code>
+* <code><nowiki>{{stub|仅完成命令行部分}}</nowiki></code>（附补充说明）
+== 示例 ==
+{{stub|示例用法}}
+</noinclude>

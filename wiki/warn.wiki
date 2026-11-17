@@ -1,0 +1,11 @@
+<includeonly><div style="background:#fdf3ee; border:1px solid #f0cdb3; border-left:5px solid #d9534f; border-radius:4px; padding:.5em .8em; margin:.6em 0; line-height:1.6;">{{#if:{{{2|}}}|<b>⚠️ {{{1}}}：</b>{{{2}}}|⚠️ {{{1|}}}}}</div></includeonly><noinclude>
+== 用途 ==
+警告 / 注意事项框（红色）。
+== 用法 ==
+<code><nowiki>{{warn}}</nowiki></code>
+* <code><nowiki>{{warn|警告内容}}</nowiki></code>
+* <code><nowiki>{{warn|标题|警告内容}}</nowiki></code>
+== 示例 ==
+{{warn|删除操作不可恢复，请谨慎执行}}
+{{warn|高能预警|此配置会影响生产环境}}
+</noinclude>

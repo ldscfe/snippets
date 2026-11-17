@@ -1,0 +1,11 @@
+<includeonly><div style="background:#eef8ee; border:1px solid #c3e3c3; border-left:5px solid #4a9e4a; border-radius:4px; padding:.5em .8em; margin:.6em 0; line-height:1.6;">{{#if:{{{2|}}}|<b>💡 {{{1}}}：</b>{{{2}}}|💡 {{{1|}}}}}</div></includeonly><noinclude>
+== 用途 ==
+技巧 / 经验提示框（绿色）。
+== 用法 ==
+<code><nowiki>{{tip}}</nowiki></code>
+* <code><nowiki>{{tip|技巧内容}}</nowiki></code>
+* <code><nowiki>{{tip|标题|技巧内容}}</nowiki></code>
+== 示例 ==
+{{tip|用 tab 补全可以避免手打长路径}}
+{{tip|小窍门|配合 cron 使用效果更佳}}
+</noinclude>

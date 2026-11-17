@@ -1,0 +1,11 @@
+<includeonly><div style="background:#eef6fd; border:1px solid #b9d7f0; border-left:5px solid #3573b9; border-radius:4px; padding:.5em .8em; margin:.6em 0; line-height:1.6;">{{#if:{{{2|}}}|<b>ℹ️ {{{1}}}：</b>{{{2}}}|ℹ️ {{{1|}}}}}</div></includeonly><noinclude>
+== 用途 ==
+一般信息提示框（蓝色）。
+== 用法 ==
+<code><nowiki>{{Note}}</nowiki></code>
+* <code><nowiki>{{Note|信息内容}}</nowiki></code>
+* <code><nowiki>{{Note|标题|信息内容}}</nowiki></code>（标题加粗）
+== 示例 ==
+{{Note|这是一条信息}}
+{{Note|备注|这是一条带标题的信息}}
+</noinclude>

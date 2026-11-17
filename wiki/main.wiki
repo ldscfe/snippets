@@ -1,0 +1,10 @@
+<includeonly><div style="font-size:.9em; color:#54595d; margin:.3em 0 .8em; padding-left:.6em; border-left:3px solid #a2a9b1;">本页主条目：[[{{{1}}}]]{{#if:{{{2|}}}|、[[{{{2}}}]]}}{{#if:{{{3|}}}|、[[{{{3}}}]]}}</div></includeonly><noinclude>
+== 用途 ==
+页面顶部指向更完整的同名/母条目（最多 3 个）。
+== 用法 ==
+<code><nowiki>{{main}}</nowiki></code>
+* <code><nowiki>{{main|完整条目名}}</nowiki></code>
+* <code><nowiki>{{main|条目1|条目2|条目3}}</nowiki></code>
+== 示例 ==
+{{main|Cloudflare 免费资源}}
+</noinclude>

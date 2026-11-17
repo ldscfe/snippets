@@ -1,0 +1,9 @@
+<includeonly><span style="background:#e8f4ff; color:#1c6fb5; border:1px solid #b6d4f2; border-radius:10px; padding:0 8px; font-size:.82em; white-space:nowrap;">{{{1|}}}</span></includeonly><noinclude>
+== 用途 ==
+小型版本徽章，用于标注内容适用的软件版本等。
+== 用法 ==
+<code><nowiki>{{version}}</nowiki></code>
+* <code><nowiki>{{version|适用于 MediaWiki 1.42+}}</nowiki></code>
+== 示例 ==
+{{version|适用于 MediaWiki 1.42+}} {{version|实验性}}
+</noinclude>

@@ -1,0 +1,10 @@
+<includeonly><div style="background:#fdf6ec; border:1px solid #f0dcb5; border-left:5px solid #e6a23c; border-radius:4px; padding:.5em .8em; margin:.6em 0;">⏳ 本内容可能已过时{{#if:{{{1|}}}|（最后校订：{{{1}}}）}}，请以官方最新文档为准。</div></includeonly><noinclude>
+== 用途 ==
+标记可能过时的内容。
+== 用法 ==
+<code><nowiki>{{outdated}}</nowiki></code>
+* <code><nowiki>{{outdated}}</nowiki></code>
+* <code><nowiki>{{outdated|2024-05}}</nowiki></code>（注明最后校订时间）
+== 示例 ==
+{{outdated|2025-01}}
+</noinclude>

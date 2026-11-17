@@ -1,0 +1,10 @@
+<includeonly><div style="background:#21252b; border-radius:6px; padding:.6em 1em; margin:.6em 0; font-family:Menlo,Consolas,'Courier New',monospace; font-size:.92em; line-height:1.6; overflow-x:auto;"><span style="color:#98c379;">$</span> <span style="color:#e6e6e6; white-space:pre-wrap;">{{{1|}}}</span></div></includeonly><noinclude>
+== 用途 ==
+终端命令行样式（深色底，带 $ 提示符）。
+== 用法 ==
+<code><nowiki>{{cmd}}</nowiki></code>
+* <code><nowiki>{{cmd|apt update && apt upgrade}}</nowiki></code>
+* 命令中的 <code>|</code>、<code><nowiki>{{</nowiki></code>、<code><nowiki>}}</nowiki></code> 等字符请用 <code>&lt;nowiki&gt;</code> 包裹或写成 <code>&amp;#124;</code>
+== 示例 ==
+{{cmd|systemctl restart nginx}}
+</noinclude>

@@ -1,0 +1,10 @@
+<includeonly><div class="mw-collapsible {{{collapsible|mw-collapsed}}}" style="background:#f8f9fa; border:1px solid #c8ccd1; border-radius:4px; margin:.8em 0; font-size:.9em; overflow:hidden;"><div style="background:#eaecf0; padding:.4em .8em; font-weight:bold;">{{{1|导航}}}</div><div class="mw-collapsible-content" style="padding:.4em .8em;">{{{2|}}}</div></div></includeonly><noinclude>
+== 用途 ==
+可折叠导航框，用于把一组相关页面组织到一起。
+== 用法 ==
+<code><nowiki>{{navbox}}</nowiki></code>
+* <code><nowiki>{{navbox|组标题|[[页面1]] · [[页面2]] · [[页面3]]}}</nowiki></code>（默认折叠）
+* <code><nowiki>{{navbox|组标题|内容|collapsible=}}</nowiki></code>（collapsible 传空则默认展开）
+== 示例 ==
+{{navbox|Linux 笔记|[[PostgreSQL 安装]] · [[多表删除数据]] · [[Nano]]}}
+</noinclude>
