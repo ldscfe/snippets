@@ -43,6 +43,39 @@ snip common.sh
 snip ugit.sh
 ```
 
+### 环境
+```bash
+# snippets for bash
+## load ~/bin
+export PATH="$HOME/bin:$PATH"
+
+## --- Common Lib ---
+LIB="$HOME/bin/common.sh"; [ -f "$LIB" ] && source "$LIB"
+
+## load ~/bin/alias
+CUSTOM_DIR="$HOME/bin/alias"
+if [ -d "$CUSTOM_DIR" ]; then
+    for config_file in "$CUSTOM_DIR"/*.sh "$CUSTOM_DIR"/*.zsh; do
+        [ -f "$config_file" ] && source "$config_file"
+    done
+fi
+```
+```zsh
+# snippets for zsh
+## load ~/bin
+export PATH="$HOME/bin:$PATH"
+
+## --- Common Lib ---
+LIB="$HOME/bin/common.sh"; [ -f "$LIB" ] && source "$LIB"
+
+## load ~/bin/alias
+CUSTOM_DIR="$HOME/bin/alias"
+if [ -d "$CUSTOM_DIR" ]; then
+    for config_file in "$CUSTOM_DIR"/*.{sh,zsh}(N); do
+        [ -f "$config_file" ] && source "$config_file"
+    done
+fi
+```
 ## 👤 贡献者
 
 - Adam Lee (ldscfe@gmail.com)
