@@ -11,6 +11,7 @@ Compatibility:  macOS (BSD), Linux (GNU)
 Usage:
     snip.sh <file_name> [Y/N] [git_path]
     snip.sh -h | --help
+    snip.sh -l | --list
 
 Examples:
     snip.sh ugit.sh        # Compare local ugit.sh with remote and ask to update
@@ -24,6 +25,28 @@ LIB="$HOME/bin/common.sh"; [ -f "$LIB" ] && source "$LIB"
 # --- Help ---
 if [[ "$#" -lt 1 || "$1" == "-h" || "$1" == "--help" ]]; then
     echo -e "${YELLOW}$HELP${NC}"
+    exit 0
+fi
+
+# ---- List snippets ----
+if [[ "${1:-}" == "-l" || "${1:-}" == "--list" ]]; then
+    TREE_URL="https://api.github.com/repos/ldscfe/snippets/git/trees/main?recursive=1"
+
+    if ! command -v jq >/dev/null 2>&1; then
+        echo -e "${RED}Error: 'jq' is required to list files.${NC}" >&2
+        exit 1
+    fi
+
+    if ! curl -fsSL --connect-timeout 5 --max-time 15 "$TREE_URL" |
+        jq -r '
+            .tree[]
+            | select(.type == "blob" and (.path | startswith("shell/")))
+            | .path | ltrimstr("shell/")
+        '; then
+        echo -e "${RED}Error: Failed to fetch file tree from GitHub.${NC}" >&2
+        exit 1
+    fi
+
     exit 0
 fi
 
