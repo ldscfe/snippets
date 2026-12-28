@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 文档浏览器</title>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/highlight.min.js"></script>
+
+<style>
+:root {
+    --border-color: #d8dee4;
+    --text-color: #24292f;
+    --muted-color: #656d76;
+    --background-color: #ffffff;
+    --sidebar-background: #f6f8fa;
+    --hover-background: #eaeef2;
+    --selected-background: #ddf4ff;
+    --selected-color: #0969da;
+    --accent-color: #0969da;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                 "Microsoft YaHei", sans-serif;
+    color: var(--text-color);
+    background: var(--background-color);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.app {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+.workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+/* 左侧目录栏 */
+
+.sidebar {
+    width: 320px;
+    min-width: 220px;
+    max-width: 50%;
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar-background);
+    border-right: 1px solid var(--border-color);
+}
+
+.sidebar-header {
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.sidebar-title {
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.toolbar-button {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--text-color);
+    background: #fff;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.toolbar-button:hover {
+    background: var(--hover-background);
+}
+
+.search-input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    outline: none;
+    background: #fff;
+    font-size: 13px;
+}
+
+.search-input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.12);
+}
+
+.tree-container {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px 8px 18px;
+}
+
+.empty-search {
+    padding: 20px 8px;
+    color: var(--muted-color);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* 目录树 */
+
+.root-group {
+    margin-bottom: 6px;
+}
+
+.root-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 32px;
+    padding: 0 5px;
+    border-radius: 5px;
+    gap: 6px;
+}
+
+.root-row:hover {
+    background: var(--hover-background);
+}
+
+.root-icon-toggle {
+    flex: 0 0 auto;
+    cursor: pointer;
+    user-select: none;
+    font-size: 14px;
+}
+
+.root-icon-toggle:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+.root-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.root-count {
+    flex: 0 0 auto;
+    color: var(--muted-color);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.root-delete {
+    flex: 0 0 auto;
+    width: 25px;
+    height: 25px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #6e7781;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.root-delete:hover {
+    color: #cf222e;
+    background: #ffebe9;
+}
+
+.tree-node {
+    min-width: 0;
+}
+
+.tree-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    height: 29px;
+    padding: 0 7px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-color);
+    text-align: left;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.tree-row:hover {
+    background: var(--hover-background);
+}
+
+.tree-row.selected {
+    color: var(--selected-color);
+    background: var(--selected-background);
+    font-weight: 600;
+}
+
+.tree-row:focus-visible,
+.root-delete:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+.tree-arrow {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 16px;
+    min-width: 16px;
+    margin-right: 3px;
+    color: #6e7781;
+    font-size: 10px;
+}
+
+.tree-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tree-children {
+    display: none;
+}
+
+.tree-children.expanded {
+    display: block;
+}
+
+/* 右侧阅读区域 */
+
+.content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.document-header {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--muted-color);
+    font-size: 12px;
+}
+
+.document-path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.document-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.welcome,
+.error-message {
+    max-width: 900px;
+    margin: 90px auto;
+    padding: 0 32px;
+    color: var(--muted-color);
+    text-align: center;
+}
+
+.welcome h2 {
+    color: var(--text-color);
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.markdown-body {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 32px 42px 80px;
+    font-size: 15px;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+    margin-top: 1.5em;
+    margin-bottom: 0.7em;
+    line-height: 1.35;
+    font-weight: 650;
+}
+
+.markdown-body h1 {
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 2em;
+}
+
+.markdown-body h2 {
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 1.5em;
+}
+
+.markdown-body h3 {
+    font-size: 1.25em;
+}
+
+.markdown-body p {
+    margin: 0 0 16px;
+}
+
+.markdown-body a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.markdown-body a:hover {
+    text-decoration: underline;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+    padding-left: 2em;
+}
+
+.markdown-body li {
+    margin: 4px 0;
+}
+
+.markdown-body blockquote {
+    margin: 16px 0;
+    padding: 2px 16px;
+    border-left: 4px solid #d0d7de;
+    color: var(--muted-color);
+}
+
+.markdown-body table {
+    display: block;
+    width: 100%;
+    overflow: auto;
+    border-collapse: collapse;
+}
+
+.markdown-body th,
+.markdown-body td {
+    padding: 7px 13px;
+    border: 1px solid var(--border-color);
+    text-align: left;
+}
+
+.markdown-body th {
+    background: #f6f8fa;
+    font-weight: 600;
+}
+
+.markdown-body img {
+    max-width: 100%;
+    height: auto;
+}
+
+.markdown-body .markdown-image-card {
+    margin: 16px 0;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--sidebar-background);
+}
+
+.markdown-body .markdown-image-card img {
+    display: block;
+    margin: 0 auto;
+    border-radius: 4px;
+}
+
+.markdown-image-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    color: var(--muted-color);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.markdown-image-caption a {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.markdown-image-save {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--text-color);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.markdown-image-save:hover:not(:disabled) {
+    background: var(--hover-background);
+}
+
+.markdown-image-save:disabled {
+    border-color: #b4dfc0;
+    background: #dafbe1;
+    color: #1a7f37;
+    cursor: default;
+}
+
+.markdown-body pre {
+    overflow: auto;
+    padding: 16px;
+    border-radius: 7px;
+    background: #0d1117;
+    line-height: 1.5;
+}
+
+.markdown-body pre code {
+    padding: 0;
+    background: transparent;
+}
+
+.markdown-body code:not(pre code) {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #eff1f3;
+    font-size: 0.9em;
+}
+
+/* 文档属性 */
+
+#metadataPanel {
+    display: none;
+    flex-shrink: 0;
+    padding: 16px 28px;
+    background: #f6f8fa;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.metadata-title {
+    margin-bottom: 12px;
+    color: #57606a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.metadata-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 36px;
+    row-gap: 9px;
+    max-width: 900px;
+}
+
+.metadata-item {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.metadata-key {
+    color: #57606a;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.metadata-value {
+    min-width: 0;
+    color: #24292f;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .metadata-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 230px;
+    }
+
+    .markdown-body {
+        padding: 24px 20px 60px;
+    }
+
+    #metadataPanel {
+        padding: 12px 16px;
+    }
+
+    .metadata-item {
+        grid-template-columns: 105px minmax(0, 1fr);
+    }
+
+    .document-header {
+        padding: 0 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sidebar {
+        width: 180px;
+        min-width: 150px;
+    }
+
+    .sidebar-header {
+        padding: 10px;
+    }
+
+    .sidebar-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .toolbar-button {
+        padding: 5px 8px;
+        font-size: 12px;
+    }
+
+    .root-count {
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+    <div class="workspace">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-heading">
+                    <span class="sidebar-title">目录</span>
+                    <button class="toolbar-button" id="addDirectoryBtn" type="button">
+                        + 增加目录
+                    </button>
+                </div>
+
+                <input
+                    class="search-input"
+                    id="searchInput"
+                    type="search"
+                    placeholder="搜索文件名或路径..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="tree-container" id="treeContainer">
+                <div class="empty-search">点击“增加目录”选择一个或多个目录</div>
+            </div>
+        </aside>
+
+        <main class="content">
+            <div class="document-header">
+                <div class="document-path" id="documentPath">尚未打开文档</div>
+            </div>
+
+            <div class="document-scroll" id="documentScroll">
+                <section id="metadataPanel">
+                    <div class="metadata-title">文档属性</div>
+                    <div class="metadata-grid" id="metadataGrid"></div>
+                </section>
+
+                <div class="welcome" id="welcome">
+                    <h2>Markdown 文档浏览器</h2>
+                    <p>点击左侧“增加目录”，浏览其中的 Markdown 文档。</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+"use strict";
+
+/* 全局状态 */
+
+let directoryGroups = [];
+let currentFile = null;
+let currentSearch = "";
+
+/* DOM 引用 */
+
+const addDirectoryBtn = document.getElementById("addDirectoryBtn");
+const searchInput = document.getElementById("searchInput");
+const treeContainer = document.getElementById("treeContainer");
+const documentPath = document.getElementById("documentPath");
+const documentScroll = document.getElementById("documentScroll");
+const metadataPanel = document.getElementById("metadataPanel");
+const metadataGrid = document.getElementById("metadataGrid");
+
+/* 初始化 */
+
+addDirectoryBtn.addEventListener("click", addDirectory);
+
+searchInput.addEventListener("input", () => {
+    currentSearch = searchInput.value.trim().toLocaleLowerCase();
+    renderTree();
+});
+
+if (typeof marked !== "undefined") {
+    marked.setOptions({
+        gfm: true,
+        breaks: false
+    });
+}
+
+/* 添加目录 */
+
+async function addDirectory() {
+    if (!window.showDirectoryPicker) {
+        alert(
+            "当前浏览器不支持目录选择功能。\n" +
+            "请使用最新版 Chrome 或 Edge，并通过 localhost 或 HTTPS 打开本页面。"
+        );
+        return;
+    }
+
+    try {
+        const handle = await window.showDirectoryPicker({ mode: "read" });
+
+        const alreadyAdded = directoryGroups.some(
+            group => group.handle.name === handle.name
+        );
+
+        if (alreadyAdded) {
+            alert(`目录“${handle.name}”已经添加。`);
+            return;
+        }
+
+        const group = {
+            id: crypto.randomUUID
+                ? crypto.randomUUID()
+                : `${Date.now()}-${Math.random()}`,
+            handle,
+            tree: {
+                name: handle.name,
+                type: "directory",
+                path: "",
+                children: [],
+                mdCount: 0
+            },
+            files: [],
+            expanded: true,
+            expandedDirs: new Set(),
+            searchExpandedDirs: new Set()
+        };
+
+        await scanDirectory(handle, group.tree, "", group.files);
+
+        for (const child of group.tree.children) {
+            if (child.type === "directory") {
+                group.expandedDirs.add(child.path);
+            }
+        }
+
+        directoryGroups.push(group);
+        renderTree();
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error("添加目录失败：", error);
+            alert("添加目录失败：" + error.message);
+        }
+    }
+}
+
+/* 扫描目录，构建 Markdown 文件树 */
+
+async function scanDirectory(dirHandle, parentNode, parentPath, files) {
+    const entries = [];
+
+    for await (const entry of dirHandle.values()) {
+        entries.push(entry);
+    }
+
+    entries.sort((a, b) => {
+        if (a.kind !== b.kind) {
+            return a.kind === "directory" ? -1 : 1;
+        }
+
+        return a.name.localeCompare(b.name, "zh-CN", {
+            numeric: true,
+            sensitivity: "base"
+        });
+    });
+
+    let markdownCount = 0;
+
+    for (const entry of entries) {
+        const relativePath = parentPath
+            ? `${parentPath}/${entry.name}`
+            : entry.name;
+
+        if (entry.kind === "directory") {
+            const directoryNode = {
+                name: entry.name,
+                type: "directory",
+                path: relativePath,
+                children: [],
+                mdCount: 0
+            };
+
+            const count = await scanDirectory(
+                entry,
+                directoryNode,
+                relativePath,
+                files
+            );
+
+            if (count > 0) {
+                directoryNode.mdCount = count;
+                parentNode.children.push(directoryNode);
+                markdownCount += count;
+            }
+        } else if (entry.kind === "file" && /\.md$/i.test(entry.name)) {
+            const fileNode = {
+                name: entry.name,
+                displayName: entry.name.replace(/\.md$/i, ""),
+                type: "file",
+                path: relativePath,
+                handle: entry
+            };
+
+            parentNode.children.push(fileNode);
+            files.push(fileNode);
+            markdownCount++;
+        }
+    }
+
+    parentNode.mdCount = markdownCount;
+    return markdownCount;
+}
+
+/* 搜索过滤 */
+
+function filterTree(node, keyword) {
+    if (!keyword) {
+        return node;
+    }
+
+    const matches =
+        node.name.toLocaleLowerCase().includes(keyword) ||
+        node.path.toLocaleLowerCase().includes(keyword);
+
+    if (matches) {
+        return node;
+    }
+
+    if (node.type === "file") {
+        return null;
+    }
+
+    const children = node.children
+        .map(child => filterTree(child, keyword))
+        .filter(Boolean);
+
+    if (children.length === 0) {
+        return null;
+    }
+
+    return { ...node, children };
+}
+
+function collectSearchExpandedDirs(node, keyword, result = new Set()) {
+    if (node.type === "file") {
+        const matches =
+            node.name.toLocaleLowerCase().includes(keyword) ||
+            node.path.toLocaleLowerCase().includes(keyword);
+
+        if (matches) {
+            const parts = node.path.split("/");
+            parts.pop();
+
+            let path = "";
+            for (const part of parts) {
+                path = path ? `${path}/${part}` : part;
+                result.add(path);
+            }
+        }
+
+        return result;
+    }
+
+    for (const child of node.children) {
+        collectSearchExpandedDirs(child, keyword, result);
+    }
+
+    return result;
+}
+
+/* 绘制目录树 */
+
+function renderTree() {
+    treeContainer.replaceChildren();
+
+    if (directoryGroups.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-search";
+        empty.textContent = "点击“增加目录”选择一个或多个目录";
+        treeContainer.appendChild(empty);
+        return;
+    }
+
+    let anyVisible = false;
+
+    for (const group of directoryGroups) {
+        let displayTree = group.tree;
+        group.searchExpandedDirs = new Set();
+
+        if (currentSearch) {
+            displayTree = filterTree(group.tree, currentSearch);
+
+            if (displayTree) {
+                group.searchExpandedDirs = collectSearchExpandedDirs(
+                    displayTree,
+                    currentSearch
+                );
+            }
+        }
+
+        if (!displayTree) {
+            continue;
+        }
+
+        anyVisible = true;
+
+        const groupElement = document.createElement("section");
+        groupElement.className = "root-group";
+
+        const rootRow = document.createElement("div");
+        rootRow.className = "root-row";
+
+        const icon = document.createElement("span");
+        icon.className = "root-icon-toggle";
+        icon.textContent = group.expanded ? "📂" : "📁";
+        icon.setAttribute("role", "button");
+        icon.setAttribute("tabindex", "0");
+        icon.setAttribute("aria-label", group.expanded ? "折叠目录" : "展开目录");
+        icon.setAttribute("aria-expanded", String(group.expanded));
+
+        const toggleRootGroup = () => {
+            group.expanded = !group.expanded;
+            renderTree();
+        };
+
+        icon.addEventListener("click", toggleRootGroup);
+        icon.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleRootGroup();
+            }
+        });
+
+        const name = document.createElement("span");
+        name.className = "root-name";
+        name.textContent = group.handle.name;
+        name.title = group.handle.name;
+        name.addEventListener("click", toggleRootGroup);
+
+        const count = document.createElement("span");
+        count.className = "root-count";
+        count.textContent = `${group.files.length} 个文件`;
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "root-delete";
+        remove.textContent = "×";
+        remove.title = "删除此目录";
+        remove.setAttribute("aria-label", `删除目录 ${group.handle.name}`);
+        remove.addEventListener("click", () => removeDirectory(group.id));
+
+        rootRow.append(icon, name, count, remove);
+        groupElement.appendChild(rootRow);
+
+        if (group.expanded) {
+            const children = document.createElement("div");
+            children.className = "tree-children expanded";
+
+            renderTreeChildren(
+                displayTree.children,
+                children,
+                0,
+                group
+            );
+
+            groupElement.appendChild(children);
+        }
+
+        treeContainer.appendChild(groupElement);
+    }
+
+    if (!anyVisible) {
+        const empty = document.createElement("div");
+        empty.className = "empty-search";
+        empty.textContent = "没有找到匹配的文档";
+        treeContainer.appendChild(empty);
+    }
+}
+
+function renderTreeChildren(nodes, container, depth, group) {
+    for (const node of nodes) {
+        const nodeElement = document.createElement("div");
+        nodeElement.className = "tree-node";
+
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "tree-row";
+        row.style.paddingLeft = `${7 + depth * 17}px`;
+
+        const arrow = document.createElement("span");
+        arrow.className = "tree-arrow";
+
+        const name = document.createElement("span");
+        name.className = "tree-name";
+        name.textContent = node.type === "file" ? node.displayName : node.name;
+        name.title = node.path;
+
+        if (node.type === "directory") {
+            const isExpanded = currentSearch
+                ? (
+                    group.expandedDirs.has(node.path) ||
+                    group.searchExpandedDirs.has(node.path)
+                )
+                : group.expandedDirs.has(node.path);
+
+            arrow.textContent = isExpanded ? "▼" : "▶";
+            row.setAttribute("aria-expanded", String(isExpanded));
+
+            row.addEventListener("click", () => {
+                if (group.expandedDirs.has(node.path)) {
+                    group.expandedDirs.delete(node.path);
+                } else {
+                    group.expandedDirs.add(node.path);
+                }
+                renderTree();
+            });
+
+            nodeElement.appendChild(row);
+
+            const children = document.createElement("div");
+            children.className = "tree-children";
+
+            if (isExpanded) {
+                children.classList.add("expanded");
+            }
+
+            renderTreeChildren(node.children, children, depth + 1, group);
+            nodeElement.appendChild(children);
+        } else {
+            arrow.textContent = "";
+
+            if (
+                currentFile &&
+                currentFile.groupId === group.id &&
+                currentFile.path === node.path
+            ) {
+                row.classList.add("selected");
+                row.setAttribute("aria-current", "page");
+            }
+
+            row.addEventListener("click", () => openFile(node, group));
+            nodeElement.appendChild(row);
+        }
+
+        row.append(arrow, name);
+        container.appendChild(nodeElement);
+    }
+}
+
+/* 删除一个目录组 */
+
+function removeDirectory(groupId) {
+    const index = directoryGroups.findIndex(group => group.id === groupId);
+    if (index === -1) return;
+
+    const [removedGroup] = directoryGroups.splice(index, 1);
+
+    if (currentFile && currentFile.groupId === removedGroup.id) {
+        clearDocument();
+    }
+
+    renderTree();
+}
+
+/* Markdown 元数据解析 */
+
+function parseMarkdownMetadata(markdown) {
+    const result = {
+        metadata: null,
+        content: markdown
+    };
+
+    if (typeof markdown !== "string") {
+        return result;
+    }
+
+    let content = markdown;
+
+    if (content.charCodeAt(0) === 0xFEFF) {
+        content = content.slice(1);
+    }
+
+    const yamlMatch = content.match(
+        /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/
+    );
+
+    if (yamlMatch) {
+        try {
+            const metadata = jsyaml.load(yamlMatch[1]);
+
+            if (
+                metadata &&
+                typeof metadata === "object" &&
+                !Array.isArray(metadata)
+            ) {
+                result.metadata = metadata;
+                result.content = content.slice(yamlMatch[0].length);
+                return result;
+            }
+        } catch (error) {
+            console.warn("YAML 元数据解析失败，保留原文：", error);
+        }
+    }
+
+    const lines = content.split(/\r?\n/);
+    const firstLine = lines[0] || "";
+
+    const isSpecialMetadataLine =
+        /^##\s+/.test(firstLine) &&
+        /(?:deploy_mode|doc_type|generated_by|catalog_path)/.test(firstLine);
+
+    if (isSpecialMetadataLine) {
+        const metadata = {};
+        const idMatch = firstLine.match(/^##\s+["']([^"']+)["']/);
+
+        if (idMatch) {
+            metadata.id = idMatch[1];
+        }
+
+        const keyValuePattern =
+            /([A-Za-z_][A-Za-z0-9_-]*)\s*:\s*("(?:\\.|[^"])*"|'(?:\\.|[^'])*'|[^\s]+)/g;
+
+        let match;
+
+        while ((match = keyValuePattern.exec(firstLine)) !== null) {
+            const key = match[1];
+            const rawValue = match[2];
+            let value = rawValue;
+
+            if (rawValue.startsWith('"') && rawValue.endsWith('"')) {
+                try {
+                    value = JSON.parse(rawValue);
+                } catch {
+                    value = rawValue.slice(1, -1);
+                }
+            } else if (rawValue.startsWith("'") && rawValue.endsWith("'")) {
+                value = rawValue.slice(1, -1);
+            }
+
+            metadata[key] = value;
+        }
+
+        if (Object.keys(metadata).length > 0) {
+            result.metadata = metadata;
+            result.content = lines.slice(1).join("\n");
+            return result;
+        }
+    }
+
+    return result;
+}
+
+/* 元数据面板 */
+
+function renderMetadata(metadata) {
+    metadataGrid.replaceChildren();
+
+    if (
+        !metadata ||
+        typeof metadata !== "object" ||
+        Object.keys(metadata).length === 0
+    ) {
+        metadataPanel.style.display = "none";
+        return;
+    }
+
+    for (const [key, value] of Object.entries(metadata)) {
+        const item = document.createElement("div");
+        item.className = "metadata-item";
+
+        const keyElement = document.createElement("div");
+        keyElement.className = "metadata-key";
+        keyElement.textContent = key;
+
+        const valueElement = document.createElement("div");
+        valueElement.className = "metadata-value";
+        valueElement.textContent = formatMetadataValue(value);
+
+        item.append(keyElement, valueElement);
+        metadataGrid.appendChild(item);
+    }
+
+    metadataPanel.style.display = "block";
+}
+
+function formatMetadataValue(value) {
+    if (value === null || value === undefined) {
+        return "";
+    }
+
+    if (typeof value === "object") {
+        try {
+            return JSON.stringify(value);
+        } catch {
+            return String(value);
+        }
+    }
+
+    return String(value);
+}
+
+/* 打开文档 */
+
+async function openFile(file, group) {
+    try {
+        const fileData = await file.handle.getFile();
+        const markdown = await fileData.text();
+
+        currentFile = {
+            ...file,
+            groupId: group.id,
+            rawMarkdown: markdown
+        };
+
+        const parsed = parseMarkdownMetadata(markdown);
+        renderMetadata(parsed.metadata);
+
+        documentPath.textContent = `${group.handle.name}/${file.path}`;
+        documentPath.title = `${group.handle.name}/${file.path}`;
+        documentScroll.scrollTop = 0;
+
+        await renderMarkdown(parsed.content);
+        renderTree();
+    } catch (error) {
+        console.error("打开文档失败：", error);
+
+        documentScroll.querySelectorAll(".markdown-body, .welcome, .error-message")
+            .forEach(element => element.remove());
+
+        const errorElement = document.createElement("div");
+        errorElement.className = "error-message";
+        errorElement.textContent = "文档打开失败：" + error.message;
+        documentScroll.appendChild(errorElement);
+    }
+}
+
+/* Markdown 渲染 */
+
+async function renderMarkdown(markdown) {
+    if (typeof marked === "undefined" || typeof DOMPurify === "undefined") {
+        throw new Error("Markdown 渲染依赖加载失败，请检查网络连接后刷新页面。");
+    }
+
+    const html = marked.parse(markdown);
+    const safeHtml = DOMPurify.sanitize(html, {
+        USE_PROFILES: { html: true }
+    });
+
+    documentScroll
+        .querySelectorAll(".markdown-body, .welcome, .error-message")
+        .forEach(element => element.remove());
+
+    const article = document.createElement("article");
+    article.className = "markdown-body";
+    article.innerHTML = safeHtml;
+    documentScroll.appendChild(article);
+
+    if (window.hljs && typeof window.hljs.highlightElement === "function") {
+        article.querySelectorAll("pre code").forEach(block => {
+            window.hljs.highlightElement(block);
+        });
+    }
+
+    enhanceImageLinks(article);
+}
+
+/* 图片链接：内联显示并支持写回 Markdown */
+
+const MARKDOWN_LINK_PATTERN =
+    /(!?)\[([^\]\n]*)\]\(\s*(<[^>\n]+>|[^\s)]+)((?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?)\s*\)/g;
+
+function isImageUrl(href) {
+    if (!href) {
+        return false;
+    }
+
+    if (/^data:image\//i.test(href)) {
+        return true;
+    }
+
+    let url;
+
+    try {
+        url = new URL(href, window.location.href);
+    } catch {
+        return false;
+    }
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+        return false;
+    }
+
+    if (/\.(?:png|jpe?g|gif|webp|svg|avif|bmp|ico|tiff?)$/i.test(url.pathname)) {
+        return true;
+    }
+
+    const host = url.hostname.toLowerCase();
+
+    if (host === "images.openai.com") {
+        return true;
+    }
+
+    if (
+        (host === "www.google.com" || host === "google.com") &&
+        url.pathname === "/s2/favicons"
+    ) {
+        return true;
+    }
+
+    if (host.endsWith(".gstatic.com") && url.pathname.startsWith("/favicon")) {
+        return true;
+    }
+
+    return false;
+}
+
+function normalizeLinkTarget(target) {
+    let value = target.trim();
+
+    if (value.startsWith("<") && value.endsWith(">")) {
+        value = value.slice(1, -1).trim();
+    }
+
+    try {
+        return new URL(value, "http://localhost/").href;
+    } catch {
+        return value;
+    }
+}
+
+function convertImageLinkToMarkdown(markdown, href) {
+    const expected = normalizeLinkTarget(href);
+    MARKDOWN_LINK_PATTERN.lastIndex = 0;
+
+    let match;
+
+    while ((match = MARKDOWN_LINK_PATTERN.exec(markdown)) !== null) {
+        if (match[1] === "!") {
+            continue;
+        }
+
+        if (normalizeLinkTarget(match[3]) !== expected) {
+            continue;
+        }
+
+        return {
+            changed: true,
+            markdown: markdown.slice(0, match.index) + "!" +
+                markdown.slice(match.index)
+        };
+    }
+
+    return { changed: false, markdown };
+}
+
+async function ensureWritePermission(handle) {
+    const options = { mode: "readwrite" };
+
+    if (typeof handle.queryPermission !== "function") {
+        return true;
+    }
+
+    if (await handle.queryPermission(options) === "granted") {
+        return true;
+    }
+
+    if (typeof handle.requestPermission !== "function") {
+        return true;
+    }
+
+    return await handle.requestPermission(options) === "granted";
+}
+
+async function saveImageLinkToMarkdown(button, href) {
+    if (!currentFile) {
+        return;
+    }
+
+    const file = currentFile;
+
+    if (!(await ensureWritePermission(file.handle))) {
+        alert("未获得该 MD 文件的写入权限，无法保存。\n" +
+            "请在浏览器提示中允许编辑后重试。");
+        return;
+    }
+
+    const converted = convertImageLinkToMarkdown(file.rawMarkdown, href);
+
+    if (!converted.changed) {
+        alert("未在 Markdown 原文中找到对应的图片链接，可能已被修改。");
+        return;
+    }
+
+    if (currentFile !== file) {
+        return;
+    }
+
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = "保存中...";
+
+    let writable = null;
+
+    try {
+        writable = await file.handle.createWritable();
+        await writable.write(converted.markdown);
+        await writable.close();
+        writable = null;
+
+        file.rawMarkdown = converted.markdown;
+        button.textContent = "已保存到 MD";
+    } catch (error) {
+        if (writable) {
+            try {
+                await writable.abort();
+            } catch {
+                /* ignore */
+            }
+        }
+
+        button.disabled = false;
+        button.textContent = originalLabel;
+        alert("保存到 MD 失败：" + error.message);
+    }
+}
+
+function enhanceImageLinks(article) {
+    const links = Array.from(article.querySelectorAll("a[href]"));
+
+    for (const link of links) {
+        const href = link.getAttribute("href");
+
+        if (!isImageUrl(href)) {
+            continue;
+        }
+
+        const text = (link.textContent || "").trim();
+        const fallback = link.cloneNode(true);
+
+        const figure = document.createElement("figure");
+        figure.className = "markdown-image-card";
+
+        const image = document.createElement("img");
+        image.src = href;
+        image.alt = text || "图片";
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.referrerPolicy = "no-referrer";
+
+        const caption = document.createElement("figcaption");
+        caption.className = "markdown-image-caption";
+
+        const source = document.createElement("a");
+        source.href = href;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.textContent = text || href;
+        source.title = href;
+
+        const saveButton = document.createElement("button");
+        saveButton.type = "button";
+        saveButton.className = "markdown-image-save";
+        saveButton.textContent = "保存到 MD";
+        saveButton.addEventListener("click", () => {
+            saveImageLinkToMarkdown(saveButton, href);
+        });
+
+        caption.append(source, saveButton);
+        figure.append(image, caption);
+
+        image.addEventListener("error", () => {
+            figure.replaceWith(fallback);
+        }, { once: true });
+
+        link.replaceWith(figure);
+    }
+}
+
+/* 清空文档 */
+
+function clearDocument() {
+    currentFile = null;
+
+    documentPath.textContent = "尚未打开文档";
+    documentPath.title = "";
+    metadataPanel.style.display = "none";
+    metadataGrid.replaceChildren();
+    documentScroll.scrollTop = 0;
+
+    documentScroll
+        .querySelectorAll(".markdown-body, .welcome, .error-message")
+        .forEach(element => element.remove());
+
+    const welcome = document.createElement("div");
+    welcome.className = "welcome";
+    welcome.innerHTML = `
+        <h2>Markdown 文档浏览器</h2>
+        <p>点击左侧“增加目录”，浏览其中的 Markdown 文档。</p>
+    `;
+    documentScroll.appendChild(welcome);
+}
+</script>
+</body>
+</html>
